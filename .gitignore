@@ -1,0 +1,20 @@
+# Workspace: the package repos are cloned into colcon_ws/src by deploy/clone_repos.sh
+# (each is its own git repo), build/install/log are colcon output.
+colcon_ws/
+
+# colcon output, in case something is built from the repo root
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Written by the simulation and ROS tools at runtime
+*.wbproj
+vehicleControlOutput.txt

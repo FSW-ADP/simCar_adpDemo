@@ -1,0 +1,131 @@
+# Parameters for the ADS stack started by launch/simCar_adpDemo.launch.py, set up for the Webots
+# parkplatz simulation (webot_simulation) with the map lanelet2maps/maps/demo_area.osm.
+#
+# Node-specific sections are matched by node name in any namespace (/**).
+# Sources: motion_planner/params.yaml and mpcPathControl/config/params.yaml
+# (the packages' own files), with the vehicle values changed to the Webots Tesla Model 3.
+
+/**:
+  ros__parameters:
+    # Vehicle geometry: Webots Tesla Model 3 (see webot_simulation tesla_driver_multi.py)
+    wheel_base: 2.94                          # distance between front and rear axle [m]
+    distRearaxleFrontbumper_m: 3.62           # rear axle -> front bumper [m]
+    distRearaxleBackbumper_m: 0.88            # rear axle -> rear bumper [m]
+    steering_angle_factor: 13.9               # steering wheel angle / road wheel angle (Webots driver uses 13.9)
+    time_headway_s: 2.0                       # desired safety gap to the car in front [s]
+    map_dimensions: 2                         # 2 | 3
+    routing:
+      # Latitude/longitude of the local map origin (arbitrary location; the map's local
+      # coordinates equal the Webots world coordinates). Must match GPS_ORIGIN_* in
+      # webot_simulation/webots_simulation/tesla_driver_multi.py.
+      origin_lat: 34.3446384
+      origin_lon: 162.0511251
+      origin_alt: 0.0
+      origin_ele: 0.0
+
+  RP:  # route_planner
+    ros__parameters:
+      general:
+        debug_mode: true
+      # map.osm_file is set in launch/simCar_adpDemo.launch.py (absolute path to lanelet2maps/maps/demo_area.osm)
+      output:
+        publishing_rate: 100                  # ms
+        dimensions: 2                         # 2 | 3
+      routing:
+        # Initial goal; the GUI sets the real goal. This is "Goal B" from goals.csv.
+        to_lat: 34.34459259172
+        to_lon: 162.05098260816
+        to_ele: 0.0
+
+  motion_planner:
+    ros__parameters:
+      debug_mode: false
+      timer_s: 0.2
+      # corners and braking
+      friction_coefficient: 1.0               # 1.4 comfortable - higher is faster
+      laneEndOffset_s: 1.0
+      comfortable_deaccel_m_ss: 1.4
+      # lane change
+      lanechangeRotationForce: 1.5
+      headwaySpeedDiff_p: 0.1
+      # overtake and keep-right rule
+      overtakeThreshold_percent: 0.0000000001
+      overtakeEnabled: false
+      # mcm
+      mcmThresholdPlanned_m_ss: -2.2
+      mcmThresholdDesired_m_ss: 1.0
+      mcm_lanechange: false
+      mcm_objects_only: false
+      # acc
+      velocity_method: 0                      # 0 is the current acc, the others don't work
+      offsetMinSafetyAcc_m: 3.0
+      acceleration_m_ss: 1.75
+      strongest_deaccel_m_ss: 10.5            # positive! (code default; a negative value makes
+                                              # vehicle_control_long's speed ramp run away)
+      completeStopThreshold_m_s: 1.0
+      smoothStopStart: true
+      readTime_s: 0.6
+      collectSpeedData: false
+      radarOnSFoff: false
+
+  vehicle_control_long:
+    ros__parameters:
+      collectData: false                      # write console output to textfile
+
+  PathControlMPC:
+    ros__parameters:
+      vehicle_properties:
+        steering_angle_factor: 13.9           # Webots driver: road wheel angle = steering wheel angle / 13.9
+        steering_delay_pt: 0.1                # Webots steers almost without lag (real car: 0.5)
+        max_steering_angle: 35.0
+        wheel_base: 2.94
+      sensor_configuration:
+        use_navsat: true
+        fix_topic: "local/position"
+        heading_topic: "local/heading"
+        calculated_heading_topic: "local/heading/calculated"
+        use_calculated_heading: false
+      control_parameters:
+        const_pt_t: true
+        max_lateral_acceleration: 15.0
+        type: 0                               # 0: grid_search_gpu, 1: grid_search_cpu
+        type_specific:
+          grid_search:
+            timer: 0.05
+            viz_timer: 0.2
+            delta_t: 0.05
+            prediction_horizon: 100
+            debug: false
+            steps: [4.0, 2.0, 1.0, 0.5, 0.25, 0.05, 0.006]
+            steps_per_direction: 5
+            number_control_candidates: 4
+            block_starts: [0, 10, 25, 50]
+            cost_function:
+              a: 1.0
+              b: 1
+              c: 0.02
+              d: 1.0
+              term_a: 10.0
+              term_d: 10.0
+          grid_search_cpu:
+            timer: 0.05
+            viz_timer: 0.2
+            delta_t: 0.05
+            prediction_horizon: 100
+            debug: false
+            steps: [4.0, 2.0, 1.0, 0.5, 0.25, 0.05, 0.006]
+            steps_per_direction: 5
+            number_control_candidates: 2
+            print_shifts: false
+            cost_function:
+              a: 1.0
+              b: 1
+              c: 0.0
+              d: 0.0
+              term_a: 0.0
+              term_d: 0.0
+      general_parameters:
+        visualize_samples: false
+        print_steering_sequence: false
+        print_local_position: true
+        print_old_and_new_steering_angle: true

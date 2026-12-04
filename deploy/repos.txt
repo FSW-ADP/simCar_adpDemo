@@ -1,0 +1,10 @@
+https://github.com/Test-FSW/mpcPathControl.git
+https://github.com/Test-FSW/webot_simulation.git
+https://github.com/Test-FSW/vehicle_control_lon.git
+https://github.com/Test-FSW/motion_planner.git
+https://github.com/Test-FSW/maneuver_planner.git
+https://github.com/Test-FSW/route_planner.git
+https://github.com/Test-FSW/messages.git
+https://github.com/Test-FSW/gui_car.git
+https://github.com/Test-FSW/local_tf_publisher.git
+https://github.com/Test-FSW/lanelet2maps.git
