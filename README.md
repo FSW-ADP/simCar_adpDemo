@@ -94,3 +94,9 @@ follows the motion planner's speed directly and `vehicle_control_long` is not st
 
 `lanelet2maps/scripts/relocate_map.py` is a standalone helper and also needs `pygeodesy`,
 which `rosdep` already installs.
+
+## Third-party software
+
+The modules are licensed under Apache-2.0 (see `LICENSE` in each repository). They are built
+against, but do not include, the libraries listed above, each under its own license.
+Included third-party code is listed in the `NOTICE` file of the respective repository.
